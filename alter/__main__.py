@@ -57,5 +57,38 @@ def main(cfg: DictConfig):
     print("="*60)
 
 
+import ruamel.yaml
+from pathlib import Path
+
+def test(pool1, pool2, pos_encoding, readout, orthogonal, freeze_center, cfg: DictConfig):
+    file_path = Path('alter/conf/model/lrbgt.yaml')
+    yaml = ruamel.yaml.YAML()
+    with open(file_path) as fp:
+        data = yaml.load(fp)
+    data['pooling'] = [pool1, pool2]
+    data['pos_encoding'] = pos_encoding
+    data['readout'] = readout
+    data['orthogonal'] = orthogonal
+    data['freeze_center'] = freeze_center
+
+
 if __name__ == '__main__':
+    print("Changing pooling")
+    test(True, True, 'identity', 'mean', True, True)
+    main()
+    test(False, True, 'identity', 'mean', True, True)
+    main()
+    test(True, False, 'identity', 'mean', True, True)
+    main()
+    test(False, False, 'identity', 'mean', True, True)
+    main()
+    print("Changing orthogonal")
+    test(True, True, 'concat', 'mean', True, True)
+    main()
+    test(True, True, 'sinusoidal', 'mean', False, True)
+    main()
+    print("Changing freeze_center")
+    test(True, True, 'concat', 'mean', True, True)
+    main()
+    test(True, True, 'sinusoidal', 'mean', True, False)
     main()
